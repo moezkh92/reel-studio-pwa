@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0C1014">
+<title>Reel Studio</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>🎬 Reel Studio</h1>
+  <nav><button id="navMain" class="tab on">المشاريع</button><button id="navSet" class="tab">الإعدادات</button></nav>
+</header>
+
+<main id="viewMain">
+  <div id="installBox" class="banner hidden">ثبّت التطبيق على الشاشة الرئيسية: <button id="installBtn" class="primary" style="width:auto;margin:6px 0 0">تثبيت</button></div>
+  <div id="keyBanner" class="banner hidden">قبل ما تبدأ: افتح <b>الإعدادات</b> وحط مفتاح الـ LLM وElevenLabs. المفاتيح بتتحفظ على تلفونك بس.</div>
+  <section class="card" id="newCard">
+    <h2>ريل جديد</h2>
+    <label>الموضوع<input id="topic" placeholder="مثال: ليه القلب بيدق؟" autocomplete="off"></label>
+    <div class="row">
+      <label>الطول (ثانية)
+        <select id="length"><option>10</option><option>20</option><option>30</option><option>45</option><option>60</option></select>
+      </label>
+      <label>الصوت
+        <select id="voiceMode"><option value="tts">ElevenLabs (TTS)</option><option value="upload">ملف صوت بتاعي</option></select>
+      </label>
+    </div>
+    <div id="voiceTts" class="row"><label>Voice ID (اختياري، يأخذ من الإعدادات)<input id="voiceId" dir="ltr" placeholder="voice id"></label></div>
+    <div id="voiceUp" class="hidden"><label>ملف الصوت<input type="file" id="voiceFile" accept="audio/*"></label><small>محتاج مفتاح Deepgram لتوقيت الكلمات.</small></div>
+    <details><summary>سكريبت جاهز (اختياري: يتخطى الـ LLM)</summary><textarea id="scriptText" rows="4" placeholder="ألصق السكريبت هنا"></textarea></details>
+    <fieldset><legend>الموافقات: انتظر موافقتي بعد كل مرحلة؟</legend><div id="approvalBoxes" class="chips"></div></fieldset>
+    <details><summary>متقدم</summary><label class="chips" style="background:none;padding:0"><span style="background:var(--elev);padding:8px 12px;border-radius:20px;display:flex;gap:6px;align-items:center"><input type="checkbox" id="forceRec"> وضع التسجيل المباشر (أبطأ، احتياطي)</span></label></details>
+    <button id="createBtn" class="primary">ابدأ</button>
+    <p id="createErr" class="err"></p>
+  </section>
+
+  <section class="card"><h2>المشاريع</h2><div id="projList" class="plist"></div></section>
+
+  <section id="projView" class="hidden">
+    <div class="card"><div class="between"><h2 id="pTitle"></h2><button id="pBack" class="ghost">رجوع</button></div>
+      <div class="between"><span id="pMeta" class="muted"></span><button id="pDel" class="ghost danger">حذف</button></div></div>
+    <div id="stages"></div>
+    <div class="card" id="outCard"><h2>النتيجة</h2>
+      <canvas id="live" class="live hidden" width="270" height="480"></canvas>
+      <video id="vid" class="hidden" controls playsinline></video>
+      <p id="outInfo" class="muted"></p>
+      <p class="actions"><a id="dl" class="btn primary hidden">تحميل الفيديو</a><button id="shareBtn" class="hidden">مشاركة</button></p></div>
+  </section>
+</main>
+
+<main id="viewSet" class="hidden">
+  <section class="card">
+    <h2>الإعدادات</h2>
+    <div class="warnbox">المفاتيح بتتحفظ في متصفح تلفونك فقط (التخزين المحلي للموقع)، من غير تشفير. ما تفتحش التطبيق على تلفون مش بتاعك. تقدر تمسحها بزر «امسح المفاتيح».</div>
+    <h3>LLM (أي خدمة OpenAI-compatible)</h3>
+    <label>خدمة جاهزة<select id="llmPreset"><option value="">اختار...</option>
+      <option value="https://openrouter.ai/api/v1">OpenRouter</option><option value="https://api.groq.com/openai/v1">Groq</option><option value="https://api.mistral.ai/v1">Mistral</option><option value="https://api.cerebras.ai/v1">Cerebras</option><option value="https://api.together.xyz/v1">Together</option><option value="https://api.openai.com/v1">OpenAI</option></select></label>
+    <label>Base URL<input id="s_llmBaseUrl" dir="ltr" placeholder="https://.../v1"></label>
+    <label>API key<input id="s_llmKey" type="password" dir="ltr" autocomplete="off"></label>
+    <label>Model<input id="s_llmModel" dir="ltr" placeholder="اسم الموديل زي ما بتكتبه الخدمة"></label>
+    <small class="muted">لازم الخدمة تسمح بالاتصال من المتصفح (CORS). رابط على تلفونك أو شبكتك المحلية (127.0.0.1) مش هيشتغل.</small><br>
+    <button id="testLlm" class="ghost">اختبر الاتصال</button> <span id="testLlmOut" class="muted"></span>
+    <h3>ElevenLabs</h3>
+    <label>Base URL<input id="s_elevenBaseUrl" dir="ltr"></label>
+    <label>API key <a href="https://elevenlabs.io/app/developers/" target="_blank" rel="noopener">(جيب مفتاح)</a><input id="s_elevenKey" type="password" dir="ltr" autocomplete="off"></label>
+    <label>Voice ID<input id="s_elevenVoiceId" dir="ltr"></label>
+    <label>Model<input id="s_elevenModel" dir="ltr"></label>
+    <button id="loadVoices" class="ghost">تحميل الأصوات</button> <select id="voiceSel" class="hidden"></select> <span id="voicesOut" class="muted"></span>
+    <h3>Deepgram (توقيت ملف صوت مرفوع)</h3>
+    <label>Base URL<input id="s_deepgramBaseUrl" dir="ltr"></label>
+    <label>API key <a href="https://console.deepgram.com/" target="_blank" rel="noopener">(جيب مفتاح)</a><input id="s_deepgramKey" type="password" dir="ltr" autocomplete="off"></label>
+    <h3>المظهر</h3>
+    <label>اسم السلسلة (التاج فوق)<input id="s_seriesTag"></label>
+    <button id="saveSet" class="primary">حفظ</button> <span id="saveOut" class="muted"></span>
+    <p><button id="clearKeys" class="ghost danger">امسح المفاتيح من التلفون</button></p>
+    <h3>قدرات المتصفح</h3><div id="caps" class="cap muted">...</div>
+  </section>
+</main>
+<script src="app.js" type="module"></script>
+</body>
+</html>
