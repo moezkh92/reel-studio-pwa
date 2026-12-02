@@ -1,5 +1,5 @@
-const V = 'reelstudio-v1';
-const CORE = ['./', 'index.html', 'style.css', 'manifest.webmanifest', 'app.js', 'core.js', 'db.js', 'encode.js', 'pipeline.js', 'raster.js', 'scene.js', 'mp4-muxer.mjs', 'plex-400.woff2', 'plex-500.woff2', 'plex-700.woff2', 'icons.json', 'icon-192.png', 'icon-512.png'];
+const V = 'reelstudio-v2';
+const CORE = ['./', 'index.html', 'style.css', 'manifest.webmanifest', 'app.js', 'core.js', 'db.js', 'encode.js', 'pipeline.js', 'raster.js', 'scene.js', 'mp4-muxer.mjs', 'plex-400.woff2', 'plex-500.woff2', 'plex-700.woff2', 'icons-1.json', 'icons-2.json', 'icons-3.json', 'icons-4.json', 'icons-5.json', 'icons-6.json', 'icons-7.json', 'icon-192.png', 'icon-512.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => c.addAll(CORE)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== V).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 // app files: cache first (works offline). API calls to other origins are never touched.

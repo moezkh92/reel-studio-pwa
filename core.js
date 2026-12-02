@@ -1,7 +1,7 @@
 // Browser port of the Reel Studio v1 libs: icons, storyboard repair, character alignment, LLM/ElevenLabs/Deepgram clients, SFX.
 // ---- icons ----
 let LIB = null;
-export async function loadIcons() { if (!LIB) { const r = await fetch(new URL('./icons.json', import.meta.url)); LIB = await r.json(); } return LIB; }
+export async function loadIcons() { if (!LIB) { const parts = await Promise.all(Array.from({length:7},(_,i)=>fetch(new URL('./icons-'+(i+1)+'.json', import.meta.url)).then(r=>r.json()))); LIB = {_licenses: parts[0]._licenses, icons: Object.assign({}, ...parts.map(p=>p.icons))}; } return LIB; }
 function lib() { if (!LIB) throw new Error('icons not loaded'); return LIB; }
 const SYN = { organ: 'heart-organ', cell: 'cell', virus: 'virus', bacteria: 'bacteria', gene: 'dna', energy: 'bolt', electricity: 'bolt', power: 'bolt', fire: 'flame', water: 'drop', blood: 'blood-drop', bone: 'bone', muscle: 'arm', sleep: 'moon', time: 'clock', hormone: 'molecule', protein: 'molecule', oxygen: 'wind', air: 'wind', food: 'apple', sugar: 'cube', temperature: 'temperature', heat: 'flame', cold: 'snowflake', light: 'bulb', sun: 'sun', earth: 'world', space: 'planet', star: 'star', stress: 'mood-sad', pain: 'bandage', medicine: 'pill', pills: 'pill', germ: 'bacteria', immune: 'shield', shield: 'shield', signal: 'wave', neuron: 'nerve', nerves: 'nerve', lung: 'lungs', kidney: 'kidneys', skin: 'hand-finger', sound: 'volume', speed: 'gauge', chart: 'chart-bar', clock: 'clock', question: 'question', brain: 'brain', heart: 'heart-organ', eye: 'eye' };
 const sing = w => w.replace(/ies$/, 'y').replace(/s$/, '');
